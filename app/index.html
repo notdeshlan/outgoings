@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outgoings</title>
+<meta name="description" content="Track your expenses and subscriptions on every device.">
+<meta name="theme-color" content="#023047">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Outgoings">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14.5" r="1.2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5l1.5-3h5M5.5 5h13L21 13v6H3v-6z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="logo" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="10" fill="#219ebc"/><path d="M9 24c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4" stroke="#023047" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M13 15h14" stroke="#023047" stroke-width="3.5" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- Sign-in -->
+<section class="auth" id="auth" hidden>
+  <div class="auth-card">
+    <div class="modal-head"><svg aria-hidden="true"><use href="#logo"/></svg><h2 id="authTitle">Sign in to Outgoings</h2></div>
+    <form class="modal-body" id="authForm" novalidate>
+      <div class="auth-msg" id="authMsg" role="status" hidden></div>
+      <label for="au-email">Email</label>
+      <input class="field" id="au-email" type="email" autocomplete="email" inputmode="email" aria-describedby="au-email-err">
+      <div class="field-error" id="au-email-err"></div>
+      <label for="au-password">Password</label>
+      <input class="field" id="au-password" type="password" autocomplete="current-password" aria-describedby="au-password-err">
+      <div class="field-error" id="au-password-err"></div>
+      <div class="btn-row"><button class="btn btn-action" id="authSubmit" type="submit" disabled>Sign in</button></div>
+      <p class="auth-note"><span id="authSwitchText">New here?</span> <button class="link-btn" type="button" id="authSwitch">Create an account</button></p>
+    </form>
+  </div>
+  <div class="ocean" aria-hidden="true" style="position:fixed"><div class="wave"></div><div class="wave"></div></div>
+</section>
+
+<!-- Missing config (developer setup) -->
+<section class="auth" id="setup" hidden>
+  <div class="auth-card setup">
+    <div class="modal-head"><svg aria-hidden="true"><use href="#logo"/></svg><h2>Finish setting up</h2></div>
+    <div class="modal-body">
+      <p>Outgoings needs your Supabase project details. Open <code>config.js</code> and fill in <code>supabaseUrl</code> and <code>supabaseAnonKey</code> from Supabase &gt; Project Settings &gt; API, then reload.</p>
+    </div>
+  </div>
+</section>
+
+<nav class="sidenav" id="sidenav" aria-label="Main">
+  <button class="brand" id="brand" aria-expanded="true" aria-controls="sidenav" title="Collapse menu">
+    <svg aria-hidden="true"><use href="#logo"/></svg><span class="label">Outgoings</span>
+  </button>
+  <ul class="nav">
+    <li><a href="#overview" data-view="overview"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg><span class="label">Overview</span></a></li>
+    <li><a href="#expenses" data-view="expenses"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg><span class="label">Expenses</span></a></li>
+    <li><a href="#subscriptions" data-view="subscriptions"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span class="label">Subscriptions</span></a></li>
+    <li><a href="#import" data-view="import"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span class="label">Import</span></a></li>
+  </ul>
+  <div class="nav-foot">
+    <span class="who" id="who"></span>
+    <button id="accountBtn"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span class="label">Account</span></button>
+  </div>
+</nav>
+
+<main class="main">
+  <section class="view" id="v-overview" aria-labelledby="h-overview">
+    <div class="inner">
+      <div class="page-head">
+        <h1 id="h-overview">Overview</h1>
+        <div class="month-step">
+          <button class="icon-btn" id="mPrev" aria-label="Previous month"><svg class="i"><use href="#i-left"/></svg></button>
+          <span id="mLabel" aria-live="polite"></span>
+          <button class="icon-btn" id="mNext" aria-label="Next month"><svg class="i"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+      <div class="banner" id="statusBanner" role="status" hidden></div>
+      <div class="tiles">
+        <div class="tile"><span class="k" id="t1k">Spent this month</span><span class="v" id="t1v">-</span><span class="s" id="t1s"></span></div>
+        <div class="tile"><span class="k">Subscriptions per month</span><span class="v" id="t2v">-</span><span class="s" id="t2s"></span></div>
+        <div class="tile"><span class="k">Due in next 30 days</span><span class="v" id="t3v">-</span><span class="s" id="t3s"></span></div>
+        <div class="tile"><span class="k">Subscriptions per year</span><span class="v" id="t4v">-</span><span class="s">At current prices</span></div>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <div class="panel-head"><h2>Coming up</h2><span class="s">Next 30 days</span></div>
+          <ul class="due-list" id="dueList"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>By category</h2><span class="s" id="catSub"></span></div>
+          <div class="bars" id="catBars"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Monthly spending</h2><span class="s">Last 6 months. Select a month to view it.</span></div>
+        <div class="trend" id="trend">
+          <div class="cols" id="cols"></div>
+          <div class="col-labels" id="colLabels" aria-hidden="true"></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view list" id="v-expenses" aria-labelledby="h-expenses" hidden>
+    <div class="inner">
+      <div class="page-head">
+        <h1 id="h-expenses">Expenses</h1>
+        <div class="tools">
+          <label class="sr-only" for="expMonth">Month</label>
+          <select class="pill-input" id="expMonth"></select>
+          <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="expSearch" type="search" placeholder="Search expenses" aria-label="Search expenses"></div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="add" id="addExpense"><span class="circle" aria-hidden="true">+</span>Add expense</button>
+        <button class="link-btn" id="exportCsv">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Category</th><th class="r">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="expRows"></tbody>
+          <tfoot id="expFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view list" id="v-subscriptions" aria-labelledby="h-subscriptions" hidden>
+    <div class="inner">
+      <div class="page-head">
+        <h1 id="h-subscriptions">Subscriptions</h1>
+        <div class="tools">
+          <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="subSearch" type="search" placeholder="Search subscriptions" aria-label="Search subscriptions"></div>
+        </div>
+      </div>
+      <button class="add" id="addSub"><span class="circle" aria-hidden="true">+</span>Add subscription</button>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th class="r">Amount</th><th>Next payment</th><th class="r hide-sm">Per month</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="subRows"></tbody>
+          <tfoot id="subFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-import" aria-labelledby="h-import" hidden>
+    <div class="inner">
+      <div class="page-head"><h1 id="h-import">Import</h1></div>
+      <div class="banner" id="importBanner" role="status" hidden></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Bank statement</h2></div>
+        <p class="lead">In Absa online banking or the app, download your transaction history as a CSV file and drop it here. Money out becomes expenses; money in is skipped. Nothing is saved until you review it.</p>
+        <label class="file-drop" id="drop" for="stFile">Drop a CSV file here, or <span class="link-like">choose a file</span>
+          <input type="file" id="stFile" class="sr-only" accept=".csv,.txt,text/csv"></label>
+        <p class="lead small">Categories come from the merchant name, and from the categories you've used before for the same merchant.</p>
+      </div>
+
+      <div class="panel" id="mapper" hidden>
+        <div class="panel-head"><h2>Match the columns</h2><span class="s" id="mapFile"></span></div>
+        <p class="lead">Outgoings couldn't recognise this file's layout. Pick which column holds what. It remembers your choice for files laid out the same way.</p>
+        <div class="table-wrap"><table class="preview"><tbody id="mapPreview"></tbody></table></div>
+        <div class="map-grid">
+          <div><label for="mp-header">Header row</label><select class="field" id="mp-header"></select></div>
+          <div><label for="mp-date">Date</label><select class="field" id="mp-date"></select></div>
+          <div><label for="mp-desc">Description</label><select class="field" id="mp-desc"></select></div>
+          <div><label for="mp-amount">Amount</label><select class="field" id="mp-amount"></select></div>
+          <div><label for="mp-debit">Debit (money out)</label><select class="field" id="mp-debit"></select></div>
+          <div><label for="mp-credit">Credit (money in)</label><select class="field" id="mp-credit"></select></div>
+        </div>
+        <div class="check"><input type="checkbox" id="mp-neg" checked><label for="mp-neg" style="margin:0">Money out shows as a negative amount</label></div>
+        <div class="field-error" id="mapErr"></div>
+        <div class="btn-row"><button class="btn btn-action" id="mapGo">Use these columns</button><button class="btn btn-neutral" id="mapCancel">Cancel</button></div>
+      </div>
+
+      <div class="panel review" id="review" hidden>
+        <div class="panel-head"><h2 id="revTitle"></h2><span class="s" id="revSub"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="c"><input type="checkbox" id="revAll" aria-label="Select all"></th><th>Date</th><th>Description</th><th>Category</th><th class="r">Amount</th><th>Subscription</th></tr></thead>
+            <tbody id="revRows"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-confirm" id="revSave" disabled>Save selected</button>
+          <button class="btn btn-neutral" id="revDiscard">Discard</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ocean" aria-hidden="true"><div class="wave"></div><div class="wave"></div></div>
+</main>
+
+<datalist id="cats"></datalist>
+
+<dialog id="expModal" aria-labelledby="expTitle">
+  <div class="modal-head"><h2 id="expTitle">Add expense</h2><button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <form class="modal-body" id="expForm" novalidate>
+    <label for="ex-title">Description</label>
+    <input class="field" id="ex-title" autocomplete="off" maxlength="120" aria-describedby="ex-title-err" placeholder="e.g. Groceries at Checkers">
+    <div class="field-error" id="ex-title-err"></div>
+    <div class="row2">
+      <div><label for="ex-amount">Amount</label>
+        <input class="field num" id="ex-amount" inputmode="decimal" autocomplete="off" aria-describedby="ex-amount-err" placeholder="0.00">
+        <div class="field-error" id="ex-amount-err"></div></div>
+      <div><label for="ex-date">Date</label>
+        <input class="field" id="ex-date" type="date" aria-describedby="ex-date-err">
+        <div class="field-error" id="ex-date-err"></div></div>
+    </div>
+    <label for="ex-category">Category</label>
+    <input class="field" id="ex-category" list="cats" autocomplete="off" maxlength="40" aria-describedby="ex-category-err" placeholder="e.g. Groceries">
+    <div class="field-error" id="ex-category-err"></div>
+    <label for="ex-note">Note <span class="opt">(optional)</span></label>
+    <input class="field" id="ex-note" autocomplete="off" maxlength="140">
+    <div class="btn-row">
+      <button class="btn btn-confirm" id="expSave" type="submit" disabled>Add expense</button>
+      <button class="btn btn-neutral" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="subModal" aria-labelledby="subTitle">
+  <div class="modal-head"><h2 id="subTitle">Add subscription</h2><button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <form class="modal-body" id="subForm" novalidate>
+    <label for="sb-name">Name</label>
+    <input class="field" id="sb-name" autocomplete="off" maxlength="120" aria-describedby="sb-name-err" placeholder="e.g. Music streaming">
+    <div class="field-error" id="sb-name-err"></div>
+    <div class="row2">
+      <div><label for="sb-amount">Amount</label>
+        <input class="field num" id="sb-amount" inputmode="decimal" autocomplete="off" aria-describedby="sb-amount-err" placeholder="0.00">
+        <div class="field-error" id="sb-amount-err"></div></div>
+      <div><label for="sb-cycle">Billed</label>
+        <select class="field" id="sb-cycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="quarterly">Quarterly</option><option value="weekly">Weekly</option></select>
+        <div class="field-error"></div></div>
+    </div>
+    <div class="row2">
+      <div><label for="sb-next">Next payment</label>
+        <input class="field" id="sb-next" type="date" aria-describedby="sb-next-err">
+        <div class="field-error" id="sb-next-err"></div></div>
+      <div><label for="sb-category">Category</label>
+        <input class="field" id="sb-category" list="cats" autocomplete="off" maxlength="40" aria-describedby="sb-category-err" placeholder="e.g. Streaming">
+        <div class="field-error" id="sb-category-err"></div></div>
+    </div>
+    <label for="sb-note">Note <span class="opt">(optional)</span></label>
+    <input class="field" id="sb-note" autocomplete="off" maxlength="140" placeholder="e.g. Cancel before trial ends">
+    <div class="check"><input type="checkbox" id="sb-active" checked><label for="sb-active" style="margin:0">Active (untick to pause)</label></div>
+    <div class="btn-row">
+      <button class="btn btn-confirm" id="subSave" type="submit" disabled>Add subscription</button>
+      <button class="btn btn-neutral" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="logModal" aria-labelledby="logTitle">
+  <div class="modal-head"><h2 id="logTitle">Log payment</h2><button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <form class="modal-body" id="logForm" novalidate>
+    <p id="logText"></p>
+    <label for="lg-date">Paid on</label>
+    <input class="field" id="lg-date" type="date">
+    <div class="field-error" id="lg-date-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-confirm" id="logSave" type="submit">Log payment</button>
+      <button class="btn btn-neutral" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delModal" aria-labelledby="delTitle">
+  <div class="modal-head"><h2 id="delTitle">Delete?</h2><button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="modal-body">
+    <p id="delText"></p>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="delConfirm">Delete</button>
+      <button class="btn btn-neutral" data-close>Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="accModal" aria-labelledby="accTitle">
+  <div class="modal-head"><h2 id="accTitle">Account</h2><button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="modal-body">
+    <p>Signed in as <strong id="accEmail"></strong></p>
+    <label for="currency">Currency</label>
+    <select class="field" id="currency">
+      <option value="ZAR">ZAR (R)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option>
+      <option value="GBP">GBP (£)</option><option value="AUD">AUD</option><option value="CAD">CAD</option>
+      <option value="BWP">BWP</option><option value="NAD">NAD</option><option value="INR">INR</option><option value="NGN">NGN</option><option value="KES">KES</option>
+    </select>
+    <div id="installBox" hidden>
+      <h3 style="font-size:.95rem;font-weight:500;margin:.8rem 0 .4rem">Install</h3>
+      <button class="btn btn-action" id="installBtn" hidden>Install Outgoings</button>
+      <p class="lead small" id="installHint"></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-neutral" id="signOut">Sign out</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="csv.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

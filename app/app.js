@@ -655,8 +655,11 @@ $('authForm').addEventListener('submit', async ev => {
   } finally { authF.validate(); }
 });
 
+let authKnown = false;
 function setUser(user) {
-  if ((user && user.id) === (S.user && S.user.id)) return;
+  // The first auth event must always run: when nobody is signed in it's the one that shows the sign-in screen
+  if (authKnown && (user && user.id) === (S.user && S.user.id)) return;
+  authKnown = true;
   S.user = user || null;
   if (!S.user) {
     S.expenses = []; S.subs = []; S.loaded = false;
