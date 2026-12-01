@@ -36,6 +36,14 @@ To try it locally first: run `npx serve .` in this folder and open http://localh
 - **Android (Chrome):** menu > **Install app** (or **Add to Home screen**).
 - **iPhone / iPad (Safari):** Share button > **Add to Home Screen**.
 
+## Landing page and waitlist
+
+`landing/` is the pre-launch page (served at `/landing/`). The waitlist form posts to Supabase using the key in `config.js`.
+
+1. In Supabase **SQL Editor**, run `supabase/waitlist.sql` once. Visitors can only add themselves. Nobody can read the list with the public key.
+2. Fill in your name and contact email where `landing/privacy.html` shows highlighted placeholders.
+3. Share links with `?ref=` so you can see which channel worked, e.g. `/landing/?ref=mybroadband`. Read results in **Table Editor > waitlist**, or with the queries at the bottom of `waitlist.sql`.
+
 ## Notes
 
 - **Free Supabase projects pause after a week with no activity.** If the app says it can't load your entries, open the Supabase dashboard and click **Restore project**. Your data is kept.
