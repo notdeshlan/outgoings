@@ -42,7 +42,8 @@ To try it locally first: run `npx serve .` in this folder and open http://localh
 
 1. In Supabase **SQL Editor**, run `supabase/waitlist.sql` once. Visitors can only add themselves. Nobody can read the list with the public key.
 2. Fill in your name and contact email where `landing/privacy.html` shows highlighted placeholders.
-3. Share links with `?ref=` so you can see which channel worked, e.g. `/landing/?ref=mybroadband`. Read results in **Table Editor > waitlist**, or with the queries at the bottom of `waitlist.sql`.
+3. Optional, an email to you for every sign-up: follow the steps at the top of `supabase/waitlist-alerts.sql` (a free Resend account, two Vault secrets), then run the file.
+4. Share links with `?ref=` so you can see which channel worked, e.g. `/landing/?ref=mybroadband`. Read results in **Table Editor > waitlist**, or with the queries at the bottom of `waitlist.sql`.
 
 ## Notes
 
