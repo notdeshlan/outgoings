@@ -1,0 +1,44 @@
+# Outgoings
+
+Expense and subscription tracker that installs as an app on Windows, Mac, Android and iPhone.
+Your entries sync through your own Supabase project, so every device shows the same data.
+
+- **Overview:** this month's spending, subscription cost per month and year, renewals due in the next 30 days, spending by category, and the last 6 months.
+- **Expenses / Subscriptions:** add, edit, delete and search. **Log payment** on a subscription records the expense and moves the next payment date forward.
+- **Import:** upload a bank statement CSV. Columns are detected automatically, or you match them once and the app remembers the layout. Merchants are categorised by keyword and by the categories you've used before. Duplicates and transfers between your own accounts are unticked for review.
+- Works offline for viewing. Saving needs a connection.
+
+## 1. Set up Supabase (once, about 5 minutes)
+
+1. Create a free account and a new project at https://supabase.com.
+2. Go to **SQL Editor > New query**, paste the contents of `supabase/schema.sql`, and click **Run**.
+3. Go to **Project Settings > API**. Copy the **Project URL** and the **anon public** key into `config.js`.
+   The anon key is safe to publish: row level security limits every user to their own rows.
+4. Go to **Authentication > URL Configuration** and set **Site URL** to the address where you host the app (step 2). The confirmation email links there.
+
+## 2. Host it
+
+Any static host with HTTPS works. HTTPS is needed for installing.
+
+- **GitHub Pages:** push this folder to a repository, then **Settings > Pages > Deploy from branch** (`main`, root). On a free GitHub plan the repository must be public. That's fine: it contains no secrets.
+- **Netlify or Cloudflare Pages:** drag the folder onto their deploy page.
+
+To try it locally first: run `npx serve .` in this folder and open http://localhost:3000. Signing in works on localhost too.
+
+## 3. Create your account and lock sign-ups
+
+1. Open the app, choose **Create an account**, and confirm the email Supabase sends you.
+2. In Supabase, go to **Authentication > Providers > Email** (or **Sign In / Providers**) and turn off **Allow new users to sign up**, so nobody else can create an account on your project.
+
+## 4. Install on each device
+
+- **Windows / Mac (Chrome or Edge):** click the install icon in the address bar, or **Account > Install Outgoings** in the app.
+- **Android (Chrome):** menu > **Install app** (or **Add to Home screen**).
+- **iPhone / iPad (Safari):** Share button > **Add to Home Screen**.
+
+## Notes
+
+- **Free Supabase projects pause after a week with no activity.** If the app says it can't load your entries, open the Supabase dashboard and click **Restore project**. Your data is kept.
+- **Absa statement:** in online banking or the app, download your transaction history as CSV. PDF statements aren't supported.
+- **Updating:** after you change any file, bump `VERSION` in `sw.js` so installed copies pick up the new version.
+- **Files:** `index.html` (layout), `styles.css`, `app.js` (app logic), `csv.js` (statement parsing and categories; pure functions), `sw.js` (offline cache), `vendor/supabase.js` (supabase-js 2.45.4).
